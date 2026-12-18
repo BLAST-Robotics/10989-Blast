@@ -13,6 +13,7 @@
 - Live calendar of events
 - Sponsor highlights
 - Competition journey
+- Join Us membership form that saves applications to a database (setup, settings and go-live checklist: [docs/membership.md](docs/membership.md))
 
 ---
 

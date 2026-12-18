@@ -2,11 +2,12 @@
 export interface Props {
 	title: string;
 	description?: string;
+	noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const metaDescription = description ?? 'Blast Robotics - Inspiring innovation through FIRST Robotics Competition | FRC Team 10989';
-const membershipFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSc08W-5vNVMxpgvFpXAPsfIbfbVQDaQMu30xrIZcVzSU7336g/viewform';
+const membershipFormUrl = '/join';
 
 import "../index.css";
 import "../styles/animations.css";
@@ -31,6 +32,7 @@ import keystoneLogo from '../../public/keystonelogo.png';
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
 
 		<!-- Primary Meta Tags -->
 		<title>{title}</title>
@@ -197,8 +199,6 @@ import keystoneLogo from '../../public/keystonelogo.png';
 				</label>
 				<a
 					href={membershipFormUrl}
-					target="_blank"
-					rel="noopener noreferrer"
 					class="btn btn-primary btn-sm sm:btn-md text-xs sm:text-sm"
 				>
 					<span class="hidden sm:inline">Join Us</span>
@@ -274,8 +274,6 @@ import keystoneLogo from '../../public/keystonelogo.png';
 							<li>
 								<a
 									href={membershipFormUrl}
-									target="_blank"
-									rel="noopener noreferrer"
 									class="text-sm text-neutral-content/80 hover:text-primary transition-colors"
 								>
 									Join Us

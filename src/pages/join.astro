@@ -1,0 +1,299 @@
+---
+// Join Us: the Blast Robotics membership application (replaces the old Google Form). Sends JSON to /api/membership (action "submit"),
+// which saves the application in the Hostinger MySQL database and emails the team. For a student under 13 it also emails the parent or
+// guardian a link to /join/consent/ to approve or decline. Field names must match src/pages/api/membership.ts.
+import Layout from '../layouts/Layout.astro';
+
+const email = 'admin@team10989.org';
+const privacyUrl = 'https://keystonestemai.org/privacy-policy/';
+
+const grades = ["Below 7th Grade (Younger Students' Mentorship Program)", '7th or 8th', '9th', '10th', '11th', '12th'];
+const schools = ['Conestoga High School', 'Tredyffrin Easttown Middle School', 'Valley Forge Middle School', 'Home Schooled', 'Other'];
+const teams = ['VEX V5 Conestoga High School 6121 Pioneers', 'FIRST FRC Downingtown Area Robotics 1640 Sa-BOT-age', 'No'];
+const siblings = ['Yes', 'No', 'Maybe', 'N/A'];
+const shirts = ['Youth M', 'Youth L', 'Youth XL', 'Adult XS', 'Adult S', 'Adult M', 'Adult L', 'Adult XL'];
+const dues = ['Upfront ($365 per year + $100 registration, one time)', 'Other (tell us below)'];
+const prefs = ['Email', 'Phone call', 'Text message'];
+
+// shared look for the fields
+const field = 'flex flex-col gap-1.5';
+const lbl = 'text-sm font-semibold';
+const full = 'sm:col-span-2';
+const section = 'sm:col-span-2 mt-4 pb-2 border-b border-base-300 text-lg font-bold text-primary';
+const help = 'sm:col-span-2 space-y-2 text-sm text-base-content/70';
+const legal = 'sm:col-span-2 space-y-2 rounded-box bg-base-200 p-4 text-sm text-base-content/80';
+---
+
+<Layout
+  title="Join Us - Blast Robotics Membership Application | FRC Team 10989"
+  description="Apply to join Blast Robotics, FIRST Robotics Competition Team 10989 in Berwyn, PA. Students under 13 need a parent or guardian to confirm by email."
+>
+  <section class="hero bg-gradient-to-br from-primary/10 to-secondary/10 py-16 md:py-20">
+    <div class="hero-content text-center">
+      <div class="max-w-3xl">
+        <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">Blast Robotics · FRC Team 10989</p>
+        <h1 class="mb-5 text-4xl font-bold md:text-5xl">Join Us</h1>
+        <p class="text-lg text-base-content/80 md:text-xl">
+          Students on Blast Robotics design, build and program a competition robot with mentors in Berwyn, PA. Tell us about the student and a parent or guardian, and we'll get back to you once we review your application.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-base-100 py-12">
+    <div class="container mx-auto max-w-3xl px-4 sm:px-6">
+      <div class="card mb-8 border border-base-300 bg-base-200/60">
+        <div class="card-body">
+          <h2 class="card-title text-xl">What happens next</h2>
+          <ul class="list-disc space-y-2 pl-5 text-base-content/80">
+            <li>You send this form. A parent or guardian's contact details are required.</li>
+            <li><strong>Students under 13:</strong> we email the parent or guardian a link to approve the application first. We don't review it until they do, and we don't ask the student for their own email or phone.</li>
+            <li>Our team reviews the application and contacts the parent or guardian about next steps and dues.</li>
+          </ul>
+          <p class="text-base-content/80">Questions? Email <a class="link link-primary" href={`mailto:${email}`}>{email}</a>.</p>
+          <noscript><p class="text-base-content/80">This form needs JavaScript. To apply without it, email <a class="link link-primary" href={`mailto:${email}`}>{email}</a> with the student's name, grade and school and a parent or guardian's name, email and phone.</p></noscript>
+        </div>
+      </div>
+
+      <form class="card border border-base-300 bg-base-100 shadow-xl" method="post" action="/api/membership" data-membership-form data-email={email}>
+        <div class="card-body">
+          <h2 class="text-balance text-2xl font-bold md:text-3xl">FRC Team 10989 Blast Membership Interest Form</h2>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <h2 class={section + ' !mt-0'}>About the student</h2>
+            <label class={field}><span class={lbl}>First name</span><input class="input w-full" name="first" required maxlength="80" autocomplete="off" /></label>
+            <label class={field}><span class={lbl}>Last name</span><input class="input w-full" name="last" required maxlength="80" autocomplete="off" /></label>
+            <label class={field}><span class={lbl}>Date of birth</span><input class="input w-full" name="dob" type="date" required autocomplete="off" /></label>
+            <label class={field}>
+              <span class={lbl}>Grade</span>
+              <select class="select w-full" name="grade" required>
+                <option value="">Choose one</option>
+                {grades.map((g) => <option>{g}</option>)}
+              </select>
+            </label>
+            <label class={`${field} ${full}`}>
+              <span class={lbl}>School</span>
+              <select class="select w-full" name="school" required>
+                <option value="">Choose one</option>
+                {schools.map((s) => <option>{s}</option>)}
+              </select>
+            </label>
+            <label class={`${field} ${full}`} data-other hidden><span class={lbl}>Which school?</span><input class="input w-full" name="schoolOther" maxlength="120" autocomplete="off" /></label>
+            <label class={`${field} ${full}`}>
+              <span class={lbl}>Are you part of, or planning to join, a robotics team?</span>
+              <select class="select w-full" name="otherTeam" required>
+                <option value="">Choose one</option>
+                {teams.map((t) => <option>{t}</option>)}
+              </select>
+            </label>
+            <label class={`${field} ${full}`}><span class={lbl}>Which town and county do you live in?</span><input class="input w-full" name="town" required maxlength="120" autocomplete="off" placeholder="Berwyn, Chester County" /></label>
+            <div role="note" class="alert alert-info sm:col-span-2 text-sm" data-minor hidden>
+              <span>Because the student is under 13, we'll email the parent or guardian to approve this application. We don't ask for the student's own email or phone.</span>
+            </div>
+            <label class={field} data-adult><span class={lbl}>Student's email</span><input class="input w-full" name="studentEmail" type="email" maxlength="200" autocomplete="off" /></label>
+            <label class={field} data-adult><span class={lbl}>Student's phone</span><input class="input w-full" name="studentPhone" type="tel" maxlength="30" autocomplete="off" /></label>
+            <label class={`${field} ${full}`} data-adult>
+              <span class={lbl}>Best way to reach the student</span>
+              <select class="select w-full" name="contactPref" required>
+                <option value="">Choose one</option>
+                {prefs.map((p) => <option>{p}</option>)}
+              </select>
+            </label>
+            <p class={help} data-adult>Give an email, a phone number, or both.</p>
+
+            <h2 class={section}>Parent or guardian</h2>
+            <label class={`${field} ${full}`}><span class={lbl}>Full name</span><input class="input w-full" name="parentName" required maxlength="120" autocomplete="name" /></label>
+            <label class={field}><span class={lbl}>Email</span><input class="input w-full" name="parentEmail" type="email" required maxlength="200" autocomplete="email" /></label>
+            <label class={field}><span class={lbl}>Phone</span><input class="input w-full" name="parentPhone" type="tel" required maxlength="30" autocomplete="tel" placeholder="(610) 555-0100" /></label>
+            <p class={help}>Please give a phone number we can use in an emergency.</p>
+
+            <h2 class={section}>About the student's interests</h2>
+            <label class={`${field} ${full}`}><span class={lbl}>Describe previous experience with FIRST and/or robotics activities.</span><textarea class="textarea w-full" name="experience" required maxlength="1500" rows="3"></textarea></label>
+            <label class={`${field} ${full}`}><span class={lbl}>What do you hope to learn by joining our team?</span><textarea class="textarea w-full" name="hopes" required maxlength="1500" rows="3"></textarea></label>
+            <label class={`${field} ${full}`}><span class={lbl}>Any hobbies or skills you're interested in?</span><textarea class="textarea w-full" name="skills" required maxlength="1500" rows="3"></textarea></label>
+            <label class={`${field} ${full}`}><span class={lbl}>What is your availability to our team this season?</span><input class="input w-full" name="availability" required maxlength="300" autocomplete="off" /></label>
+            <div class={help}>
+              <p><strong>Meeting schedule.</strong> In the offseason (May–December) we meet twice a week, Mondays and Fridays after school. In build season (January–April) we meet 3+ times a week; the schedule is announced closer to the start of the season.</p>
+              <p>Most team members walk together from the Conestoga Bus Circle to our workshop. Meetings usually begin at 3:30 PM on regular school days and 2:00 PM on weekends and school holidays, and run until about 6:30–7:00 PM.</p>
+              <p>Workshop: 15 Waterloo Avenue, 2nd Floor, Berwyn, PA 19312.</p>
+            </div>
+            <label class={`${field} ${full}`}>
+              <span class={lbl}>If you have younger siblings, would they be interested in a possible robotics program for younger students?</span>
+              <select class="select w-full" name="siblings" required>
+                <option value="">Choose one</option>
+                {siblings.map((s) => <option>{s}</option>)}
+              </select>
+            </label>
+            <label class={`${field} ${full}`}><span class={lbl}>How did you hear about us?</span><input class="input w-full" name="heard" required maxlength="200" autocomplete="off" /></label>
+
+            <h2 class={section}>Health and sizing</h2>
+            <label class={`${field} ${full}`}><span class={lbl}>Medical conditions or allergies we need to know about</span><textarea class="textarea w-full" name="medical" required maxlength="1000" rows="3" placeholder='Write "None" if there is nothing to tell us.'></textarea></label>
+            <label class={`${field} ${full}`}>
+              <span class={lbl}>T-shirt size</span>
+              <select class="select w-full" name="tshirt" required>
+                <option value="">Choose one</option>
+                {shirts.map((s) => <option>{s}</option>)}
+              </select>
+            </label>
+
+            <h2 class={section}>Membership dues</h2>
+            <label class={`${field} ${full}`}>
+              <span class={lbl}>How are you planning to pay the membership dues?</span>
+              <select class="select w-full" name="dues" required>
+                <option value="">Choose one</option>
+                {dues.map((d) => <option>{d}</option>)}
+              </select>
+            </label>
+            <label class={`${field} ${full}`}><span class={lbl}>Anything else about dues? <span class="font-normal text-base-content/60">(optional)</span></span><input class="input w-full" name="duesNote" maxlength="400" autocomplete="off" /></label>
+            <div class={help}>
+              <p>Additional fees may arise from team travel, competition registration, student snacks, food and water, and more. We'll contact your parent or guardian about payment.</p>
+              <p>If you have financial concerns about dues, email <a class="link link-primary" href={`mailto:${email}`}>{email}</a>. We will not deny membership because of a family's financial situation.</p>
+              <p>Dues do not cover merchandise. Team merchandise is needed to attend competitions, and it's up to each student whether to attend; students who don't attend can still buy it. Expect $40–60.</p>
+              <p>Each competition also has an event fee: around $30 for a district event, up to $60 for district championships. The FIRST Championship (final event) has a fee that will be set closer to the event, and off-season events have a discretionary fee. The main concern is the registration dues; the rest is negotiable.</p>
+            </div>
+
+            <h2 class={section}>Communication</h2>
+            <div class={help}>
+              <p>A Students' and Mentors' Discord server is used for regular, quick and informal communication. A Parents' WhatsApp group is used for important information from mentors and youth leaders. You and your child are expected to read updates and announcements and take part in team activities.</p>
+            </div>
+
+            <h2 class={section} id="agreements">Agreements</h2>
+            <div class={legal}>
+              <p><strong>Liability agreement.</strong> By ticking the box below, I, the undersigned student, and my parent/guardian, understand that participating in FIRST Robotics Competition activities involves certain risks, including but not limited to those inherent in working with machinery, power tools, travel and electrical equipment.</p>
+              <p>By joining this team, I acknowledge and accept these risks. I agree to follow all safety rules and instructions given by team mentors and leaders.</p>
+              <p>I hereby release and hold harmless Team 10989 Blast and Keystone STEM Alliance, its mentors, volunteers, and partners, from any and all liability for personal injury, property damage, or other loss that may occur while participating to/from team activities and events.</p>
+            </div>
+            <label class={`${full} flex cursor-pointer items-start gap-3`}><input type="checkbox" class="checkbox checkbox-primary mt-0.5" name="liability" value="yes" required /><span>Yes, I agree to the liability agreement.</span></label>
+            <div class={legal}>
+              <p><strong>Media consent.</strong> By ticking the box below, I understand that I am responsible for my own appearances in Team 10989 media and social media activities, and that participation is at my own discretion.</p>
+            </div>
+            <label class={`${full} flex cursor-pointer items-start gap-3`}><input type="checkbox" class="checkbox checkbox-primary mt-0.5" name="media" value="yes" required /><span>Yes, I agree to the media consent.</span></label>
+          </div>
+
+          <!-- honeypot: a hidden field only bots fill in -->
+          <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 opacity-0" />
+
+          <div class="mt-6 flex flex-col gap-3">
+            <button class="btn btn-primary btn-lg w-full sm:w-auto sm:self-start" type="submit"><span data-label>Send application</span></button>
+            <p class="text-sm text-base-content/70">We use these details only to review the application and contact your family. <a class="link link-primary" href={privacyUrl} target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+            <div role="alert" class="alert alert-error text-sm" data-status hidden></div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // JSON to /api/membership; on success a thank-you card, on failure a pre-filled email link.
+  // The age rule is checked again on the server, which is the one that counts.
+  const CONSENT_UNDER = 13; // keep in step with src/pages/api/membership.ts
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-membership-form]')) {
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const label = btn.querySelector<HTMLElement>('[data-label]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+    const dob = field('dob') as HTMLInputElement;
+    const school = field('school') as HTMLSelectElement;
+    // "today" is the Eastern Time date, exactly as the server counts it, so the page and the server never disagree on a birthday
+    const iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const [ty, tm, td] = iso.split('-').map(Number) as [number, number, number];
+    dob.max = iso;
+
+    const ageOf = (v: string) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+      if (!m) return null;
+      const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      return ty - y - (tm < mo || (tm === mo && td < d) ? 1 : 0);
+    };
+    // under 13: the student's own contact fields go away and a note explains the parent email
+    const syncAge = () => {
+      const age = ageOf(dob.value);
+      const minor = age !== null && age < CONSENT_UNDER;
+      for (const el of form.querySelectorAll<HTMLElement>('[data-adult]')) {
+        el.hidden = minor;
+        for (const i of el.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')) i.disabled = minor;
+      }
+      form.querySelector<HTMLElement>('[data-minor]')!.hidden = !minor;
+    };
+    const syncSchool = () => {
+      const other = school.value === 'Other';
+      const wrap = form.querySelector<HTMLElement>('[data-other]')!;
+      wrap.hidden = !other;
+      const input = wrap.querySelector('input')!;
+      input.required = other;
+      input.disabled = !other;
+    };
+    dob.addEventListener('input', syncAge);
+    dob.addEventListener('change', syncAge);
+    school.addEventListener('change', syncSchool);
+    syncAge();
+    syncSchool();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()]));
+      btn.disabled = true;
+      label.textContent = 'Sending…';
+      status.hidden = true;
+      let code = 0;
+      let out: { ok?: boolean; minor?: boolean; parentEmailed?: boolean; confirmed?: boolean; field?: string } = {};
+      try {
+        const r = await fetch('/api/membership', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...d, action: 'submit', page: location.pathname }),
+          signal: AbortSignal.timeout(25_000),
+        });
+        code = r.status;
+        out = await r.json().catch(() => ({}));
+      } catch { /* network error: handled below */ }
+      btn.disabled = false;
+      label.textContent = 'Send application';
+
+      if (code === 200 && out.ok) {
+        const done = document.createElement('div');
+        done.className = 'card border border-base-300 bg-base-100 shadow-xl';
+        done.tabIndex = -1;
+        const body = done.appendChild(document.createElement('div'));
+        body.className = 'card-body items-center py-12 text-center';
+        const h = body.appendChild(document.createElement('h2'));
+        h.className = 'card-title text-2xl';
+        h.textContent = `Thanks, ${d.first}!`;
+        const p = body.appendChild(document.createElement('p'));
+        p.className = 'max-w-xl text-base-content/80';
+        p.textContent = !out.minor
+          ? out.confirmed
+            ? "We got your application and emailed a confirmation to your parent or guardian, and to you if you gave an email address. We'll get back to you once we review it."
+            : 'We got your application and will get back to you once we review it.'
+          : out.parentEmailed
+            ? `We've emailed ${d.parentEmail} so your parent or guardian can approve your application. We'll review it once they do.`
+            : `We got your application, but we couldn't send the approval email to ${d.parentEmail}. Our team will contact your parent or guardian.`;
+        form.replaceWith(done);
+        done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        done.focus({ preventScroll: true });
+        return;
+      }
+      if (code === 400 && out.field) {
+        const el = field(out.field);
+        const text = el?.closest('label')?.querySelector('span')?.textContent?.trim();
+        status.textContent = `Please check ${text ? `"${text}"` : 'that answer'} and try again.`;
+        status.hidden = false;
+        el?.focus();
+        return;
+      }
+      if (code === 429) {
+        status.textContent = "We've already sent several emails to that parent, guardian or student address today. Please try again tomorrow, or email us.";
+        status.hidden = false;
+        return;
+      }
+      const to = form.dataset.email!;
+      const mailBody = ['Please consider my membership application for Blast Robotics.', '', `Student: ${d.first} ${d.last}`, d.grade && `Grade: ${d.grade}`, d.school && `School: ${d.school === 'Other' ? d.schoolOther : d.school}`, `Parent or guardian: ${d.parentName}`, d.parentEmail, d.parentPhone].filter(Boolean).join('\n');
+      const a = document.createElement('a');
+      a.className = 'link';
+      a.href = `mailto:${to}?subject=${encodeURIComponent('Blast Robotics membership application')}&body=${encodeURIComponent(mailBody)}`;
+      a.textContent = `email us at ${to}`;
+      status.replaceChildren("Sorry, we couldn't send your application just now. Please ", a, ' instead.');
+      status.hidden = false;
+    });
+  }
+</script>
