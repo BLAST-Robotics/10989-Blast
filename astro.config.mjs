@@ -19,6 +19,7 @@ export default defineConfig({
       plugins: [tailwindcss()],
     },
 
-  integrations: [sitemap(), partytown(), compressor()],
+  // the parent's confirmation page is private (reached from an email link), so it stays out of the sitemap
+  integrations: [sitemap({ filter: (page) => !page.includes('/join/consent') }), partytown(), compressor()],
   adapter: vercel(),
 });

@@ -1,0 +1,109 @@
+---
+// Where a parent or guardian lands from the email sent for a student under 13 (/join/consent/?t=TOKEN). It asks the API who the link is
+// for ("view", which changes nothing), then shows two buttons. Approving or declining is a POST, so an email scanner that opens the
+// link can't answer for the parent. Not indexed, not in the sitemap.
+import Layout from '../../layouts/Layout.astro';
+
+const email = 'admin@team10989.org';
+---
+
+<Layout
+  title="Parent or Guardian Confirmation | Blast Robotics"
+  description="A parent or guardian approves or declines a Blast Robotics membership application for a student under 13."
+  noindex
+>
+  <section class="hero bg-gradient-to-br from-primary/10 to-secondary/10 py-14">
+    <div class="hero-content text-center">
+      <div class="max-w-3xl">
+        <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">Blast Robotics · FRC Team 10989</p>
+        <h1 class="mb-4 text-3xl font-bold md:text-4xl">Parent or guardian confirmation</h1>
+        <p class="text-lg text-base-content/80">
+          Blast Robotics is a program of Keystone STEM Alliance in Berwyn, PA. A student under 13 has applied to join, and you were named as their parent or guardian. We need your answer before we review the application.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-base-100 py-12">
+    <div class="container mx-auto max-w-2xl px-4 sm:px-6">
+      <div class="card border border-base-300 bg-base-100 shadow-xl">
+        <div class="card-body" data-consent data-email={email} aria-live="polite" tabindex="-1">
+          <p>Checking your link…</p>
+        </div>
+      </div>
+      <p class="mt-6 text-center text-sm text-base-content/70">Questions? Email <a class="link link-primary" href={`mailto:${email}`}>{email}</a>.</p>
+      <noscript><p class="mt-4 text-center text-sm text-base-content/70">This page needs JavaScript. To answer without it, email <a class="link link-primary" href={`mailto:${email}`}>{email}</a> and tell us whether you approve.</p></noscript>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-consent]');
+  if (box) {
+    const email = box.dataset.email!;
+    const token = new URL(location.href).searchParams.get('t') ?? '';
+    const call = async (action: 'view' | 'approve' | 'decline') => {
+      const r = await fetch('/api/membership', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, token }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      return (await r.json().catch(() => ({}))) as { state?: string; first?: string; changed?: boolean };
+    };
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string) => {
+      const n = document.createElement(tag);
+      if (text) n.textContent = text;
+      if (cls) n.className = cls;
+      return n;
+    };
+    const link = (text: string, href: string, external = false) => {
+      const a = el('a', text, 'link link-primary');
+      a.href = href;
+      if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      return a;
+    };
+    const mail = () => link(email, `mailto:${email}`);
+    const show = (heading: string, ...paras: (string | Node)[][]) => {
+      box.replaceChildren(el('h2', heading, 'card-title text-2xl'), ...paras.map((p) => { const n = el('p', undefined, 'text-base-content/80'); n.append(...p); return n; }));
+      box.focus({ preventScroll: true });
+    };
+    const unavailable = () => show('Something went wrong', ["We couldn't reach our server just now. Please try again in a minute, or email ", mail(), '.']);
+
+    const render = (r: { state?: string; first?: string }, justAnswered: boolean) => {
+      const first = r.first ?? 'the student';
+      switch (r.state) {
+        case 'approved':
+          return show(justAnswered ? 'Thank you' : "You've already answered", [`You approved ${first}'s Blast Robotics application. Our team will review it and be in touch.`]);
+        case 'declined':
+          return show(justAnswered ? 'Thank you' : "You've already answered", [`You don't consent to ${first}'s application. We won't contact ${first}, and we'll delete the application.`]);
+        case 'expired':
+          return show('This link has expired', ['Links work for 14 days. Please email ', mail(), " and we'll help."]);
+        case 'pending': {
+          const yes = el('button', 'I consent', 'btn btn-primary');
+          yes.type = 'button';
+          const no = el('button', "I don't consent", 'btn btn-outline');
+          no.type = 'button';
+          const answer = (action: 'approve' | 'decline') => async () => {
+            yes.disabled = no.disabled = true;
+            try { render(await call(action), true); } catch { unavailable(); }
+          };
+          yes.addEventListener('click', answer('approve'));
+          no.addEventListener('click', answer('decline'));
+          show(`Approve ${first}'s application?`,
+            [`${first} applied to join Blast Robotics. Because ${first} is under 13, we need a parent or legal guardian to say yes before we review the application.`],
+            [`If you choose "I consent", you confirm you are ${first}'s parent or legal guardian and agree that Keystone STEM Alliance may use the application to review ${first}'s membership and contact you about it, as described in our `, link('Privacy Policy', 'https://keystonestemai.org/privacy-policy/', true), `. For ${first}, you also agree to the `, link('liability agreement and media consent', '/join/#agreements'), ' in the application. You can ask to see or delete the application at any time by emailing ', mail(), '.']);
+          const row = el('div', undefined, 'card-actions mt-4');
+          row.append(yes, no);
+          box.append(row);
+          return;
+        }
+        default:
+          return show("This link isn't valid", ['It may have been mistyped or already replaced. Please email ', mail(), " and we'll help."]);
+      }
+    };
+
+    if (!token) render({ state: 'invalid' }, false);
+    else call('view').then((r) => (r.state ? render(r, false) : unavailable()), unavailable);
+  }
+</script>
